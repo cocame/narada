@@ -1965,8 +1965,6 @@ function bSetFilter(f){
   if(!canEdit()) f='upcoming_waiting';   // без ключа — только «Скоро»
   bFilter=f;
   bRender();
-  // «Все» идёт по датам с самых старых — сразу показываем сегодняшнюю дату.
-  if(f==='all'){ const т=todayStr(); const г=[...document.querySelectorAll('#bList .b-date-group')].find(x=>x.dataset.date&&x.dataset.date!=='—'&&x.dataset.date>=т); if(г) г.scrollIntoView(); }
 }
 // Короткие ссылки для «Гиду» заранее: на телефоне буфер не ждёт сети после нажатия
 function прогретьСсылки(){
@@ -1994,8 +1992,8 @@ function bRender(){
     return true;
   });
   // Списки про прошлое читают сверху вниз от свежего: «Ездил», «Отказ», «Удалённые».
-  // «Скоро» и «Все» — по дате вперёд: ноябрь стоит в ноябре, в каком бы статусе бронь ни была.
-  const pastSort=bFilter==='done'||bFilter==='cancelled'||bFilter==='deleted';
+  // «Все» — строго по датам, свежие сверху: ноябрь стоит в ноябре, в каком бы статусе бронь ни была. «Скоро» — от ближайшей даты.
+  const pastSort=bFilter==='done'||bFilter==='cancelled'||bFilter==='deleted'||bFilter==='all';
   filtered.sort((a,b)=>{
     if(!a.date&&!b.date) return 0;
     if(!a.date) return 1;
