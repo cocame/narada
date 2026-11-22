@@ -1965,6 +1965,8 @@ function bSetFilter(f){
   if(!canEdit()) f='upcoming_waiting';   // без ключа — только «Скоро»
   bFilter=f;
   bRender();
+  // «Все» идёт по датам с самых старых — сразу показываем сегодняшнюю дату.
+  if(f==='all'){ const т=todayStr(); const г=[...document.querySelectorAll('#bList .b-date-group')].find(x=>x.dataset.date&&x.dataset.date!=='—'&&x.dataset.date>=т); if(г) г.scrollIntoView(); }
 }
 // Короткие ссылки для «Гиду» заранее: на телефоне буфер не ждёт сети после нажатия
 function прогретьСсылки(){
@@ -1992,18 +1994,12 @@ function bRender(){
     return true;
   });
   // Списки про прошлое читают сверху вниз от свежего: «Ездил», «Отказ», «Удалённые».
-  // «Скоро» — наоборот, от ближайшей даты. В «Все» сначала будущее по возрастанию,
-  // потом прошлое от свежего к старому: иначе наверху оказывались брони годичной давности.
+  // «Скоро» и «Все» — по дате вперёд: ноябрь стоит в ноябре, в каком бы статусе бронь ни была.
   const pastSort=bFilter==='done'||bFilter==='cancelled'||bFilter==='deleted';
   filtered.sort((a,b)=>{
     if(!a.date&&!b.date) return 0;
     if(!a.date) return 1;
     if(!b.date) return -1;
-    if(bFilter==='all'){
-      const aPast=a.date<tod, bPast=b.date<tod;
-      if(aPast!==bPast) return aPast?1:-1;
-      return aPast ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date);
-    }
     return pastSort?b.date.localeCompare(a.date):a.date.localeCompare(b.date);
   });
   if(!filtered.length){document.getElementById('bList').innerHTML='<div class="b-empty">Нет бронирований</div>';return;}
@@ -2013,7 +2009,7 @@ function bRender(){
   // порядок групп берём из уже отсортированного списка, а не сортируем ключи заново —
   // иначе заголовки дат шли в одном порядке, а карточки внутри в другом
   Object.keys(groups).forEach(date=>{
-    html+='<div class="b-date-group"><div class="b-date-header"><div class="b-date-title">'+(date==='—'?'Без даты':formatDateLabel(date))+'</div><div class="b-date-line"></div><div class="b-date-count">'+groups[date].length+' '+pluralB(groups[date].length)+'</div></div>'+groups[date].map(bCardHTML).join('')+'</div>';
+    html+='<div class="b-date-group" data-date="'+date+'"><div class="b-date-header"><div class="b-date-title">'+(date==='—'?'Без даты':formatDateLabel(date))+'</div><div class="b-date-line"></div><div class="b-date-count">'+groups[date].length+' '+pluralB(groups[date].length)+'</div></div>'+groups[date].map(bCardHTML).join('')+'</div>';
   });
   document.getElementById('bList').innerHTML=html;
 }
