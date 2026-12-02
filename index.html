@@ -440,6 +440,7 @@ body.ro .ro-badge{display:inline-block}
         <option value="">Маршрут</option>
       </select>
       <input type="date" class="b-filter-select" id="bFilterDate" onchange="bRender()">
+      <input type="search" class="b-filter-select" id="bSearch" placeholder="Поиск: телефон, имя" oninput="bRender()" style="min-width:140px">
       <span class="ro-badge">только просмотр</span>
     </div>
     <div class="b-list" id="bList"><div class="b-loading">Загрузка…</div></div>
@@ -1976,6 +1977,7 @@ function bRender(){
   setTimeout(прогретьСсылки,0);
   const routeF=document.getElementById('bFilterRoute').value;
   const dateF=document.getElementById('bFilterDate').value;
+  const поиск=(document.getElementById('bSearch')?.value||'').trim();
   const tod=todayStr();
   let filtered=allBookings.filter(b=>{
     // Удалённые живут отдельно: в обычных фильтрах их нет, они только в корзине.
@@ -1984,6 +1986,13 @@ function bRender(){
     if(routeF&&b.route!==routeF) return false;
     if(dateF&&b.date!==dateF) return false;
     if(bFilter==='deleted') return true;
+    // Поиск идёт по всем броням, в каком бы статусе они ни были: номер телефона — по цифрам, остальное — по тексту контакта, отеля и маршрута.
+    if(поиск){
+      const цифры=поиск.replace(/\D/g,'');
+      const текст=((b.contact||'')+' '+(b.hotel||'')+' '+(b.route||'')+' '+чистоеПримечание(b)).toLowerCase();
+      if(цифры.length>=3 && (b.contact||'').replace(/\D/g,'').includes(цифры)) return true;
+      return текст.includes(поиск.toLowerCase());
+    }
     // Бронь без даты тоже показываем — иначе она сохраняется и пропадает с глаз
     if(bFilter==='upcoming_waiting') return (!b.date&&b.tripStatus!=='cancelled'&&b.tripStatus!=='done')||(b.date&&b.date>=tod&&b.tripStatus==='waiting');
     if(bFilter==='done') return b.tripStatus==='done';
