@@ -2740,9 +2740,6 @@ function bCopyCard(id){
       цена>0?'Комиссия 10%: '+Math.round(цена*10)/100+' $':'',
       'К оплате на месте: '+(parseFloat(b.onsite)>0?b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'0')
     ]:[
-      // Стоимость для гида — без комиссии площадки, а предоплату показываем: так стоимость − предоплата = «Взять на месте»
-      b.totalAmount?'Стоимость: '+(()=>{const t=суммаВДоллары(b.totalAmount),pl=(parseFloat(b.platUsd)>0?parseFloat(b.platUsd):((b.platCur||'USD')==='USD'?(parseFloat(String(b.plat||'').replace(',','.'))||0):0));return (pl>0&&t>pl&&/USD|\$/.test(b.totalAmount+'$'))?(Math.round((t-pl)*100)/100)+' $':b.totalAmount;})():'',
-      (()=>{const pp=предоплатаВДолларах(b);return pp>0?'Предоплата: '+(Math.round(pp*100)/100)+' $':'';})(),
       parseFloat(b.onsite)>0?'Взять на месте: '+b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'',
       (()=>{const c=сдачаПоБрони(b);
         return c&&c.сдача>0?'Сдача с '+c.дают+' $: '+c.сдача+' $ = '+c.донги.toLocaleString('ru-RU')+' ₫':'';})()
