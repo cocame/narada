@@ -2108,7 +2108,8 @@ function пакетБрони(b){
   // минус предоплата. Где «На месте» не вписано — цена минус деньги площадки.
   const платУ=x=>{const n=parseFloat(String(x.plat||'').replace(',','.'));return n>0?(parseFloat(x.platUsd)>0?parseFloat(x.platUsd):((x.platCur||'USD')==='USD'?n:0)):0;};
   const плат=list.reduce((t,x)=>t+платУ(x),0);
-  const база=rows.reduce((t,x)=>t+(x.onsite>0?x.onsite:Math.max(x.price-платУ(x.b),0)),0);
+  // база не зависит от полей «На месте» (они уже уменьшены на предоплату): сумма по карточкам минус площадка
+  const база=rows.reduce((t,x)=>t+Math.max(x.price-платУ(x.b),0),0);
   const остаток=Math.max(r2(база-pp),0);
   return {rows,total,pp,onsite,платежи,вВалюте,лишнее:r2(pp-долей),rest:r2(total-pp-onsite),плат:r2(плат),база:r2(база),остаток};
 }
