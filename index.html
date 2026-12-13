@@ -2106,7 +2106,10 @@ function пакетБрони(b){
   const валюты=[...new Set(платежи.map(x=>x.prepayCur||'USD'))];
   const вВалюте=валюты.length===1&&валюты[0]!=='USD'&&pp>0
     ? {cur:валюты[0],k:платежи.reduce((s,x)=>s+parseFloat(String(x.prepay).replace(',','.')),0)/pp} : null;
-  return {rows,total,pp,onsite,платежи,вВалюте,лишнее:r2(pp-долей),rest:r2(total-pp-onsite)};
+  // Остаток на месте для клиента: итог минус деньги площадки минус предоплата (поля «На месте» в карточках на него не влияют)
+  const плат=list.reduce((t,x)=>{const n=parseFloat(String(x.plat||'').replace(',','.'));return t+(n>0?(parseFloat(x.platUsd)>0?parseFloat(x.platUsd):((x.platCur||'USD')==='USD'?n:0)):0);},0);
+  const остаток=Math.max(r2(total-плат-pp),0);
+  return {rows,total,pp,onsite,платежи,вВалюте,лишнее:r2(pp-долей),rest:r2(total-pp-onsite),плат:r2(плат),остаток};
 }
 function доляВВалюте(r,usd){
   if(!r.вВалюте||!(usd>0)) return '';
@@ -2123,7 +2126,7 @@ function пакетHTML(b){
     :r.лишнее>1.5?`<span style="color:var(--red)">предоплата больше на ${деньги(r.лишнее)}</span>`
     :r.лишнее<-1.5?`<span style="color:var(--red)">предоплаты не хватает ${деньги(-r.лишнее)}</span>`
     :`<span style="color:var(--red)">не вписано на месте ${деньги(r.rest)}</span>`;
-  return `<div class="b-pack" onclick="event.stopPropagation()" style="border-color:${цветПакета(b.pack)}"><b style="background:${цветПакета(b.pack)};color:${СВЕТЛЫЕ_ПАКЕТЫ.has(цветПакета(b.pack))?'#1f1d1a':'#fff'};border-radius:99px;padding:0 7px">${экран(имяПакета(b))}</b> · ${r.rows.length} ${слово(r.rows.length,'экскурсия','экскурсии','экскурсий')} · итого ${деньги(r.total)} · предоплата ${внесено||'—'} · на месте ${деньги(r.onsite)} · ${итог} <button type="button" class="b-pack-copy" onclick="event.stopPropagation();пакетКопия('${b.id}')">Копировать</button></div>`;
+  return `<div class="b-pack" onclick="event.stopPropagation()" style="border-color:${цветПакета(b.pack)}"><b style="background:${цветПакета(b.pack)};color:${СВЕТЛЫЕ_ПАКЕТЫ.has(цветПакета(b.pack))?'#1f1d1a':'#fff'};border-radius:99px;padding:0 7px">${экран(имяПакета(b))}</b> · ${r.rows.length} ${слово(r.rows.length,'экскурсия','экскурсии','экскурсий')} · итого ${деньги(r.total)} · предоплата ${внесено||'—'} · остаток на месте ${деньги(r.остаток)} · ${итог} <button type="button" class="b-pack-copy" onclick="event.stopPropagation();пакетКопия('${b.id}')">Копировать</button></div>`;
 }
 // Текст пакета: брони, итог, внесённая предоплата и остаток — можно отправить клиенту или себе
 function пакетКопия(id){
@@ -2131,7 +2134,7 @@ function пакетКопия(id){
   const строки=[`Пакет — ${имяПакета(b)}`].concat(r.rows.map(x=>`${shortDate(x.b.date)} ${подписьМаршрута(x.b.route)} — ${деньги(x.price)}`));
   строки.push('', `Итого: ${деньги(r.total)}`);
   if(r.платежи.length) строки.push('Предоплата: '+r.платежи.map(x=>x.prepay+' '+(x.prepayCur||'')+(x.prepayDate?' ('+shortDate(x.prepayDate)+')':'')).join(' + '));
-  const остаток=Math.max(Math.round((r.total-r.pp)*100)/100,0);
+  const остаток=r.остаток;
   строки.push(остаток>=1?`Остаток на месте: ${деньги(остаток)}`:'Оплачено полностью');
   copyText(строки.join('\n'));
 }
