@@ -3499,6 +3499,7 @@ function fFlatToggle(i){
   fRecalc();
 }
 const _extraManual={f:false,pf:false};
+const _посл={f:'',pf:''};
 function fExtraChange(i,d){
   _extraManual.f=true;
   fExtraAdults[i]=Math.max(0,(fExtraAdults[i]||0)+d);
@@ -3585,7 +3586,7 @@ function fUpdateCalc(){
   if(!tour||!currentRates||((!adults&&!children)&&!fAllFlat)){block.style.display='none';fCalcRoute='';return;}
   block.style.display='block';
   // перерисовываем поля только если изменился маршрут
-  let _флаги=[]; const _тотЖеТур=!!fCalcRoute&&fCalcRoute.startsWith(route);
+  let _флаги=[]; const _тотЖеТур=_посл.f===route; _посл.f=route;
   const fCacheKey=route+adults+","+children; if(fCalcRoute!==fCacheKey){
     if(_тотЖеТур) _флаги=[...document.querySelectorAll('[id^=fFlatCheck]')].filter(c=>c.checked).map(c=>c.id);
     fCalcRoute=fCacheKey;
@@ -3802,7 +3803,7 @@ function pfUpdateCalc(){
   const pfAllFlat=tour&&tour.rows.every(r=>r.flat);
   if(!tour||!currentRates||((!adults&&!children)&&!pfAllFlat)){block.style.display='none';pfCalcRoute='';return;}
   block.style.display='block';
-  let _флагиPf=[]; const _тотЖеТурPf=!!pfCalcRoute&&pfCalcRoute.startsWith(route+'|');
+  let _флагиPf=[]; const _тотЖеТурPf=_посл.pf===route; _посл.pf=route;
   const pfCK=route+"|"+adults+","+children; if(pfCalcRoute!==pfCK){
     if(_тотЖеТурPf) _флагиPf=[...document.querySelectorAll('[id^=pfFlatCheck]')].filter(c=>c.checked).map(c=>c.id);
     pfCalcRoute=pfCK;
