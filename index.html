@@ -3185,7 +3185,10 @@ function prepayAutoFill(p) {
   const platUsd = платёж('Plat');
   const ourUsd  = платёж('Prepay');
   const calcEl = document.getElementById(p==='f'?'fCalcResult':'pfCalcResult');
-  const totalUsd = parseFloat(calcEl?.dataset?.usd)||0;
+  // Считаем от суммы, которая стоит в поле «Сумма оплаты» (зафиксированная, как у клиента), а не от пересчёта по свежему курсу:
+  // иначе при «по расчёту сейчас 927» поле сумм показывает 909, а «На месте» выходит от 927.
+  const _amtUsd = суммаВДоллары(document.getElementById(p+'Amount')?.value||'');
+  const totalUsd = (_amtUsd>0 ? _amtUsd : parseFloat(calcEl?.dataset?.usd))||0;
   if (!platUsd && !ourUsd){
     // Предоплат нет — на месте платят всю сумму. Только что открытую бронь
     // не трогаем: досчитываем, когда в ней что-то меняют.
