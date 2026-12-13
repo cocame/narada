@@ -3635,7 +3635,7 @@ function fRecalc(){
   // Считаем от базы, а не от цены площадки: с Трипстера доля та же.
   const baseForComm=tour.commRate?baseUSD:(hasFlatChecked?tour.rows.reduce((s,r,i)=>s+(i>=1&&r.flat&&document.getElementById(`fFlatCheck${i}`)?.checked?r.usd:0),0)+fExtraUSDБаза:(tour.rows[0]?.flat?tour.rows[0].usd:adults*(tour.rows[0]?.usd||0)+(tour.rows[1]&&!tour.rows[1].flat?children*tour.rows[1].usd:0))+fExtraUSDБаза);
   const _св=свободнаяИнд(tour,'f');
-  const comm=_св!=null?комиссияСвободной(_св):комиссияТура(tour, adults, children, baseForComm);
+  const comm=_св!=null?комиссияСвободной(_св):комиссияТура(tour, adults, children, baseForComm+своеСумма('f'));
   const cEl=document.getElementById('previewComm'); if(cEl) cEl.textContent='$'+comm;
 }
 // «Своя цена»: любое число людей по своей цене за человека, к любому туру (13.12).
@@ -3928,7 +3928,7 @@ function pfRecalc(){
   // Считаем от базы, а не от цены площадки: с Трипстера доля та же.
   const baseForComm=tour.commRate?baseUSD:(hasFlatChecked?tour.rows.reduce((s,r,i)=>s+(i>=1&&r.flat&&document.getElementById(`pfFlatCheck${i}`)?.checked?r.usd:0),0)+pfExtraUSDTotalБаза:(tour.rows[0]?.flat?tour.rows[0].usd:adults*(tour.rows[0]?.usd||0)+(tour.rows[1]&&!tour.rows[1].flat?children*tour.rows[1].usd:0))+pfExtraUSDTotalБаза);
   const _св=свободнаяИнд(tour,'pf');
-  const comm=_св!=null?комиссияСвободной(_св):комиссияТура(tour, adults, children, baseForComm);
+  const comm=_св!=null?комиссияСвободной(_св):комиссияТура(tour, adults, children, baseForComm+своеСумма('pf'));
   const cEl=document.getElementById('previewComm2'); if(cEl) cEl.textContent='$'+comm;
 }
 function pfCalcTotal(tour, adults, children, currency, tourUSD){
@@ -4004,7 +4004,7 @@ function bGetFormData(){
     if(tour){let baseComm=tour.free?adultUSD:tour.group?tour.rows[0].usd+tour.childAdd*children:isIndividual?(flatRow0?tour.rows[0].usd:tour.rows.reduce((s,r,i)=>s+(i>=1&&r.flat&&document.getElementById(p+'FlatCheck'+i)?.checked?r.usd:0),0)):(flatRow0?tour.rows[0].usd:adults*tour.rows[0].usd+(tour.rows[1]&&!tour.rows[1].flat?children*tour.rows[1].usd:0));
       // доп. люди сверх четырёх в индивидуальной — тоже в комиссию, по нашей цене
       if(isIndividual){ const _ex=p==='f'?fExtraAdults:pfExtraAdults; baseComm+=Object.values(_ex).reduce((a,b)=>a+(b||0),0)*(tour.rows.find(r=>!r.flat)?.usd||tour.extraPerPerson||0); }
-      comm=комиссияТура(tour, adults, children, baseComm);
+      baseComm+=своеСумма(p); comm=комиссияТура(tour, adults, children, baseComm);
       const _св=свободнаяИнд(tour,p); if(_св!=null){ comm=комиссияСвободной(_св); adultUSD=_св; }}
   }
   return {
