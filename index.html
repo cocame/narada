@@ -3493,7 +3493,7 @@ function fFlatToggle(i){
   // а не нулём: иначе на 6 человек сумма выходила как на четверых.
   if(checked && document.getElementById('fExtraRow'+i)){
     const n=(parseInt(document.getElementById('fAdults').value)||0)+(parseInt(document.getElementById('fChildren').value)||0);
-    fExtraAdults[i]=Math.max(0,n-4);
+    fExtraAdults[i]=Math.max(0,n-4-(parseInt(document.getElementById('fOwnN')?.value)||0));
     const ec=document.getElementById('fExtraCount'+i); if(ec) ec.textContent=fExtraAdults[i];
   }
   fRecalc();
@@ -3904,7 +3904,7 @@ function pfFlatToggle(i){
   }
   if(checked && document.getElementById('pfExtraRow'+i)){
     const n=(parseInt(document.getElementById('pfAdults').value)||0)+(parseInt(document.getElementById('pfChildren').value)||0);
-    pfExtraAdults[i]=Math.max(0,n-4);
+    pfExtraAdults[i]=Math.max(0,n-4-(parseInt(document.getElementById('pfOwnN')?.value)||0));
     const ec=document.getElementById('pfExtraCount'+i); if(ec) ec.textContent=pfExtraAdults[i];
   }
   pfRecalc();
