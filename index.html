@@ -2936,7 +2936,7 @@ function bEdit(id){
   { const _rc=расчётИзЗнаков(b.notes);
     if(_rc){
       if(_rc.e) Object.keys(_rc.e).forEach(k=>{ fExtraAdults[k]=_rc.e[k]; const ec=document.getElementById('fExtraCount'+k); if(ec) ec.textContent=_rc.e[k]; });
-      if(_rc.o){ const n=document.getElementById('fOwnN'),pr=document.getElementById('fOwnP'); if(n&&pr){ n.value=_rc.o[0]; pr.value=_rc.o[1]; } }
+      if(_rc.o){ const n=document.getElementById('fOwnN'),pr=document.getElementById('fOwnP'); if(n&&pr){ n.value=_rc.o[0]; n.dataset.prev=_rc.o[0]; pr.value=_rc.o[1]; } }
       fRecalc();
     } }
   bToggleInsertBtn();
@@ -3672,16 +3672,26 @@ function своеСтрока(p){
         <div style="font-size:12px;color:var(--accent);flex-shrink:0">Своя цена</div>
         <div style="display:flex;align-items:center;gap:6px">
           <button type="button" onclick="своеЧел('${p}',-1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer">−</button>
-          <input type="number" min="0" id="${p}OwnN" value="0" oninput="${r}()" style="${st}">
+          <input type="number" min="0" id="${p}OwnN" value="0" oninput="своеДоп('${p}');${r}()" style="${st}">
           <button type="button" onclick="своеЧел('${p}',1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer">+</button>
           <input type="number" min="0" id="${p}OwnP" placeholder="цена" oninput="${r}()" style="${st}"><span style="font-size:10px;color:var(--muted)">$=</span>
           <span id="${p}OwnTot" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)"></span>
         </div>
       </div>`;
 }
+// Люди «по своей цене» входят в общее число: доп. взрослые (5-й+) уменьшаются на столько же,
+// чтобы 8 человек = 4 индивидуальная + 1 доп. + 3 своя цена, а не 4 + 4 + 3.
+function своеДоп(p){
+  const el=document.getElementById(p+'OwnN'); if(!el) return;
+  const now=Math.max(0,parseInt(el.value)||0), prev=parseInt(el.dataset.prev)||0;
+  const ex=p==='f'?fExtraAdults:pfExtraAdults, d=now-prev;
+  if(d){ Object.keys(ex).forEach(k=>{ ex[k]=Math.max(0,(ex[k]||0)-d); const c=document.getElementById(p+'ExtraCount'+k); if(c) c.textContent=ex[k]; }); }
+  el.dataset.prev=now;
+}
 function своеЧел(p,d){
   const el=document.getElementById(p+'OwnN'); if(!el) return;
   el.value=Math.max(0,(parseInt(el.value)||0)+d);
+  своеДоп(p);
   (p==='f'?fRecalc:pfRecalc)();
 }
 function своеСумма(p){
