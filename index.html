@@ -3439,7 +3439,7 @@ function fDrawCalcRows(tour, adults, children){
       </div>`;
     }
   });
-  document.getElementById('fCalcRows').innerHTML=rowsHTML;
+  document.getElementById('fCalcRows').innerHTML=rowsHTML+своеСтрока('f');
   Object.keys(_sv).forEach(i=>{const _e=document.getElementById('fPriceRow'+i);if(_e)_e.value=_sv[i];});
   fRecalc();
 }
@@ -3630,6 +3630,7 @@ function fRecalc(){
     }
   });
   tourUSD+=fExtraUSD;
+  tourUSD+=своеСумма('f');
   fCalcTotal(tour, adults, children, currency, tourUSD);
   // У нячангских туров доля — 5 % от всего набранного по цене партнёра:
   // форматов там больше двух, и пара «взрослый + ребёнок» их не описывает.
@@ -3638,6 +3639,34 @@ function fRecalc(){
   const _св=свободнаяИнд(tour,'f');
   const comm=_св!=null?комиссияСвободной(_св):комиссияТура(tour, adults, children, baseForComm);
   const cEl=document.getElementById('previewComm'); if(cEl) cEl.textContent='$'+comm;
+}
+// «Своя цена»: любое число людей по своей цене за человека, к любому туру (13.12).
+// Сумма добавляется к цене тура; комиссия считается от нашей цены, как раньше.
+function своеСтрока(p){
+  const st="width:56px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-family:'DM Mono',monospace;font-size:12px;text-align:center";
+  const r=p==='f'?'fRecalc':'pfRecalc';
+  return `<div id="${p}OwnRow" style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2);gap:8px">
+        <div style="font-size:12px;color:var(--accent);flex-shrink:0">Своя цена</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" onclick="своеЧел('${p}',-1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer">−</button>
+          <input type="number" min="0" id="${p}OwnN" value="0" oninput="${r}()" style="${st}">
+          <button type="button" onclick="своеЧел('${p}',1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer">+</button>
+          <input type="number" min="0" id="${p}OwnP" placeholder="цена" oninput="${r}()" style="${st}"><span style="font-size:10px;color:var(--muted)">$=</span>
+          <span id="${p}OwnTot" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)"></span>
+        </div>
+      </div>`;
+}
+function своеЧел(p,d){
+  const el=document.getElementById(p+'OwnN'); if(!el) return;
+  el.value=Math.max(0,(parseInt(el.value)||0)+d);
+  (p==='f'?fRecalc:pfRecalc)();
+}
+function своеСумма(p){
+  const n=parseInt(document.getElementById(p+'OwnN')?.value)||0;
+  const pr=parseFloat(document.getElementById(p+'OwnP')?.value)||0;
+  const sub=n*pr, t=document.getElementById(p+'OwnTot');
+  if(t) t.textContent=sub>0?sub+' $':'';
+  return sub;
 }
 function fOptChange(i,d){
   const el=document.getElementById(`fCountRow${i}`); if(!el) return;
@@ -3796,7 +3825,7 @@ function pfUpdateCalc(){
         </div>`;
       }
     });
-    document.getElementById('pfCalcRows').innerHTML=rowsHTML;
+    document.getElementById('pfCalcRows').innerHTML=rowsHTML+своеСтрока('pf');
     const tickSec=document.getElementById('pfTicketSection');
     if(tour.tickets){
       tickSec.style.display='block';
@@ -3894,6 +3923,7 @@ function pfRecalc(){
     }
   });
   tourUSD+=pfExtraUSDTotal;
+  tourUSD+=своеСумма('pf');
   pfCalcTotal(tour, adults, children, currency, tourUSD);
   // У нячангских туров доля — 5 % от всего набранного по цене партнёра:
   // форматов там больше двух, и пара «взрослый + ребёнок» их не описывает.
