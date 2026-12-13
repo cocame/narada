@@ -2122,10 +2122,7 @@ function пакетHTML(b){
   const r=пакетБрони(b); if(!r) return '';
   const внесено=r.платежи.map(x=>экран(x.prepay+' '+(x.prepayCur||''))).join(' + ');
   const ок=Math.abs(r.лишнее)<=1.5&&Math.abs(r.rest)<=1.5;
-  const итог=ок?'<span style="color:var(--green)">✓ сходится</span>'
-    :r.лишнее>1.5?`<span style="color:var(--red)">предоплата больше на ${деньги(r.лишнее)}</span>`
-    :r.лишнее<-1.5?`<span style="color:var(--red)">предоплаты не хватает ${деньги(-r.лишнее)}</span>`
-    :`<span style="color:var(--red)">не вписано на месте ${деньги(r.rest)}</span>`;
+  const итог=r.остаток<1?'<span style="color:var(--green)">✓ оплачено полностью</span>':'';
   return `<div class="b-pack" onclick="event.stopPropagation()" style="border-color:${цветПакета(b.pack)}"><b style="background:${цветПакета(b.pack)};color:${СВЕТЛЫЕ_ПАКЕТЫ.has(цветПакета(b.pack))?'#1f1d1a':'#fff'};border-radius:99px;padding:0 7px">${экран(имяПакета(b))}</b> · ${r.rows.length} ${слово(r.rows.length,'экскурсия','экскурсии','экскурсий')} · итого ${деньги(r.total)} · предоплата ${внесено||'—'} · остаток на месте ${деньги(r.остаток)} · ${итог} <button type="button" class="b-pack-copy" onclick="event.stopPropagation();пакетКопия('${b.id}')">Копировать</button></div>`;
 }
 // Текст пакета: брони, итог, внесённая предоплата и остаток — можно отправить клиенту или себе
