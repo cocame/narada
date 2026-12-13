@@ -3585,7 +3585,9 @@ function fUpdateCalc(){
   if(!tour||!currentRates||((!adults&&!children)&&!fAllFlat)){block.style.display='none';fCalcRoute='';return;}
   block.style.display='block';
   // перерисовываем поля только если изменился маршрут
+  let _флаги=[]; const _тотЖеТур=!!fCalcRoute&&fCalcRoute.startsWith(route);
   const fCacheKey=route+adults+","+children; if(fCalcRoute!==fCacheKey){
+    if(_тотЖеТур) _флаги=[...document.querySelectorAll('[id^=fFlatCheck]')].filter(c=>c.checked).map(c=>c.id);
     fCalcRoute=fCacheKey;
     Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false;
     fDrawCalcRows(tour,adults,children);
@@ -3611,6 +3613,8 @@ function fUpdateCalc(){
   // иначе наценка площадки молча осталась бы висеть на чужом прайсе.
   if(tour.noPlat){fCurrentPlatRate=0;fPlatformName='База';}
   if(fCurrentPlatRate){fSetPlatformPrices(fCurrentPlatRate);}else{fRecalc();}
+  // «Индивидуально» и т. п. при смене числа людей не сбрасываются
+  _флаги.forEach(id=>{const el=document.getElementById(id); if(el&&!el.checked){el.checked=true; fFlatToggle(+id.replace('fFlatCheck',''));}});
 }
 
 function fRecalc(){
@@ -3798,7 +3802,9 @@ function pfUpdateCalc(){
   const pfAllFlat=tour&&tour.rows.every(r=>r.flat);
   if(!tour||!currentRates||((!adults&&!children)&&!pfAllFlat)){block.style.display='none';pfCalcRoute='';return;}
   block.style.display='block';
+  let _флагиPf=[]; const _тотЖеТурPf=!!pfCalcRoute&&pfCalcRoute.startsWith(route+'|');
   const pfCK=route+"|"+adults+","+children; if(pfCalcRoute!==pfCK){
+    if(_тотЖеТурPf) _флагиPf=[...document.querySelectorAll('[id^=pfFlatCheck]')].filter(c=>c.checked).map(c=>c.id);
     pfCalcRoute=pfCK;
     Object.keys(pfExtraAdults).forEach(k=>delete pfExtraAdults[k]); _extraManual.pf=false;
     // Партнёрских туров нет на площадках — переключатель (у noSp8 только Трипстер)
@@ -3894,6 +3900,7 @@ function pfUpdateCalc(){
   }
   if(tour.noPlat){pfCurrentPlatRate=0;pfPlatformName='База';}
   if(pfCurrentPlatRate){pfSetPlatformPrices(pfCurrentPlatRate);}else{pfRecalc();}
+  _флагиPf.forEach(id=>{const el=document.getElementById(id); if(el&&!el.checked){el.checked=true; pfFlatToggle(+id.replace('pfFlatCheck',''));}});
 }
 
 function pfFlatToggle(i){
