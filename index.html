@@ -3462,7 +3462,7 @@ function fDrawCalcRows(tour, adults, children){
       </div>`;
     }
   });
-  document.getElementById('fCalcRows').innerHTML=rowsHTML+своеСтрока('f');
+  {const _o=своеЗапомнить('f');document.getElementById('fCalcRows').innerHTML=rowsHTML+своеСтрока('f');своеВернуть('f',_o);}
   Object.keys(_sv).forEach(i=>{const _e=document.getElementById('fPriceRow'+i);if(_e)_e.value=_sv[i];});
   fRecalc();
 }
@@ -3682,19 +3682,32 @@ function своеСтрока(p){
         </div>
       </div>`;
 }
-// Люди «по своей цене» входят в общее число: доп. взрослые (5-й+) уменьшаются на столько же,
-// чтобы 8 человек = 4 индивидуальная + 1 доп. + 3 своя цена, а не 4 + 4 + 3.
+// Строка «Своя цена» при перерисовке расчёта (смена числа людей, тура) не сбрасывается.
+function своеЗапомнить(p){
+  const n=document.getElementById(p+'OwnN'), pr=document.getElementById(p+'OwnP');
+  return n?{n:n.value,pr:pr?pr.value:''}:null;
+}
+function своеВернуть(p,o){
+  if(!o) return;
+  const n=document.getElementById(p+'OwnN'), pr=document.getElementById(p+'OwnP');
+  if(n){ n.value=o.n; n.dataset.prev=o.n; } if(pr) pr.value=o.pr;
+}
+// Люди «по своей цене» входят в общее число взрослых: «+» добавляет человека и в строку, и в «Взрослые»;
+// доп. взрослые (5-й+) считаются как всего − 4 − своя цена, чтобы 8 человек = 4 + 1 доп. + 3 своя цена.
 function своеДоп(p){
-  const el=document.getElementById(p+'OwnN'); if(!el) return;
-  const now=Math.max(0,parseInt(el.value)||0), prev=parseInt(el.dataset.prev)||0;
-  const ex=p==='f'?fExtraAdults:pfExtraAdults, d=now-prev;
-  if(d){ Object.keys(ex).forEach(k=>{ ex[k]=Math.max(0,(ex[k]||0)-d); const c=document.getElementById(p+'ExtraCount'+k); if(c) c.textContent=ex[k]; }); }
-  el.dataset.prev=now;
+  const el=document.getElementById(p+'OwnN'); if(el) el.dataset.prev=Math.max(0,parseInt(el.value)||0);
 }
 function своеЧел(p,d){
-  const el=document.getElementById(p+'OwnN'); if(!el) return;
-  el.value=Math.max(0,(parseInt(el.value)||0)+d);
-  своеДоп(p);
+  const el=document.getElementById(p+'OwnN'), ad=document.getElementById(p+'Adults'); if(!el||!ad) return;
+  const now=Math.max(0,(parseInt(el.value)||0)+d), real=now-(parseInt(el.value)||0);
+  if(!real) return;
+  el.value=now;
+  ad.value=Math.max(0,(parseInt(ad.value)||0)+real);
+  // как при ручной смене числа взрослых: расчёт перерисовывается, своя цена остаётся
+  if(p==='f'){ fCalcRoute=''; } else { pfCalcRoute=''; }
+  bUpdatePreview();
+  const ex=p==='f'?fExtraAdults:pfExtraAdults, n=(parseInt(ad.value)||0)+(parseInt(document.getElementById(p+'Children')?.value)||0);
+  Object.keys(ex).forEach(k=>{ ex[k]=Math.max(0,n-4-now); const c=document.getElementById(p+'ExtraCount'+k); if(c) c.textContent=ex[k]; });
   (p==='f'?fRecalc:pfRecalc)();
 }
 function своеСумма(p){
@@ -3861,7 +3874,7 @@ function pfUpdateCalc(){
         </div>`;
       }
     });
-    document.getElementById('pfCalcRows').innerHTML=rowsHTML+своеСтрока('pf');
+    {const _o=своеЗапомнить('pf');document.getElementById('pfCalcRows').innerHTML=rowsHTML+своеСтрока('pf');своеВернуть('pf',_o);}
     const tickSec=document.getElementById('pfTicketSection');
     if(tour.tickets){
       tickSec.style.display='block';
