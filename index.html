@@ -3140,10 +3140,8 @@ function стеретьПлатежиПриСменеУсловий(p){
   const сейчас=условияФормы(p);
   if(сейчас===условияБрони) return;
   условияБрони=сейчас;
-  ['Plat','Prepay'].forEach(поле=>['','Date','Usd','Fx'].forEach(x=>{
-    const e=document.getElementById(p+поле+x); if(e) e.value='';
-  }));
-  const o=document.getElementById(p+'Onsite'); if(o) o.value='';
+  // 13.12: платежи, вписанные руками, больше не стираем при смене людей/маршрута —
+  // «На месте» пересчитается от них сам, поправить можно вручную.
   formTouched=true;
 }
 
