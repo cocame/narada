@@ -715,6 +715,20 @@ const МЕТКА_ИСТОЧНИКА=/\u200C(\d)/;
 // разделителями U+2063 (отдельной колонки на сервере нет). В свои записи
 // оно не попадает, а кнопка «Гиду» добавляет его последней строкой (16.11).
 const ЗАМЕТКА_ГИДУ=/\u2063([^\u2063]*)\u2063/;
+// Расчёт брони (строка «Своя цена» и число доп. взрослых) тоже хранится в notes — отдельной колонки нет.
+// Пишется невидимыми знаками: U+2061 — рамка, U+2062 / U+2064 — биты. На экране ничего не видно (13.12).
+const РАСЧЁТ_РЕ=/\u2061[\u2062\u2064]*\u2061/g;
+function расчётВЗнаки(o){
+  const b=new TextEncoder().encode(JSON.stringify(o));
+  let r='\u2061'; b.forEach(x=>{ for(let i=7;i>=0;i--) r+=((x>>i)&1)?'\u2064':'\u2062'; });
+  return r+'\u2061';
+}
+function расчётИзЗнаков(t){
+  const m=String(t||'').match(/\u2061([\u2062\u2064]*)\u2061/); if(!m||!m[1]) return null;
+  const bits=[...m[1]].map(c=>c==='\u2064'?1:0), bytes=[];
+  for(let i=0;i+7<bits.length;i+=8){ let v=0; for(let j=0;j<8;j++) v=(v<<1)|bits[i+j]; bytes.push(v); }
+  try{ return JSON.parse(new TextDecoder().decode(new Uint8Array(bytes))); }catch(e){ return null; }
+}
 function заметкаГиду(b){ const m=(b.notes||'').match(ЗАМЕТКА_ГИДУ); return m?m[1].trim():''; }
 function безЗаметкиГиду(s){ return String(s||'').replace(ЗАМЕТКА_ГИДУ,''); }
 // У брони с площадки источник и так известен по своей метке — не заставляем
@@ -2870,7 +2884,7 @@ function bEdit(id){
   document.getElementById('fOnsite').value=b.onsite||'';
   document.getElementById('fOnsiteCur').value=b.onsite?(b.onsiteCur||b.currency||'USD'):'USD';
   запомнитьВалюты();
-  document.getElementById('fNotes').value=безЗаметкиГиду(b.notes).replace(/​/g,'');
+  document.getElementById('fNotes').value=безЗаметкиГиду(b.notes).replace(/​/g,'').replace(РАСЧЁТ_РЕ,'');
   const _egn=document.getElementById('fGuideNote'); if(_egn) _egn.value=заметкаГиду(b);
   // трансфер: без этого он обнулялся при каждом открытии на редактирование
   const _etr=document.getElementById('fTransfer'); if(_etr) _etr.value=b.transfer||'';
@@ -2918,6 +2932,13 @@ function bEdit(id){
       if(_ce1){_ce1.value=b.customPriceChild;fRecalc();}
     }
   }
+  // Вернуть «Своя цена» и число доп. взрослых, как были при сохранении
+  { const _rc=расчётИзЗнаков(b.notes);
+    if(_rc){
+      if(_rc.e) Object.keys(_rc.e).forEach(k=>{ fExtraAdults[k]=_rc.e[k]; const ec=document.getElementById('fExtraCount'+k); if(ec) ec.textContent=_rc.e[k]; });
+      if(_rc.o){ const n=document.getElementById('fOwnN'),pr=document.getElementById('fOwnP'); if(n&&pr){ n.value=_rc.o[0]; pr.value=_rc.o[1]; } }
+      fRecalc();
+    } }
   bToggleInsertBtn();
   payHints('f');
   formTouched=false;
@@ -4045,7 +4066,7 @@ function bGetFormData(){
     tripStatus: editingId ? (allBookings.find(x=>x.id==editingId)?.tripStatus||'waiting') : (document.getElementById(p+'TripStatus')?.value||'waiting'),
     notes:(()=>{const _pn=mTab==='manual'?fPlatformName:pfPlatformName;const _pm=_pn==='Sputnik8'?'‌S':_pn==='Tripster'?'‌T':_pn==='База'?'‌B':'';// Метку источника больше не ставим руками, но у старых броней её нужно сохранить —
     // иначе при любой правке примечания источник исчезнет.
-    const _sm=editingId?((allBookings.find(x=>x.id==editingId)?.notes||'').match(МЕТКА_ИСТОЧНИКА)?.[0]||''):'';let _gm=editingId?((allBookings.find(x=>x.id==editingId)?.notes||'').match(ЗАМЕТКА_ГИДУ)?.[0]||''):'';{const _gf=document.getElementById(p+'GuideNote');if(_gf&&(p==='f'||_gf.value.trim())){const _gv=_gf.value.replace(/\u2063/g,'').trim();_gm=_gv?'\u2063'+_gv+'\u2063':'';}}return(document.getElementById(p+'Notes').value||'').replace(/​/g,'').replace(/‌[TSB]/g,'').replace(МЕТКА_ИСТОЧНИКА,'').replace(ЗАМЕТКА_ГИДУ,'')+_pm+_sm+_gm+(isIndividual?'​':'');})()
+    const _sm=editingId?((allBookings.find(x=>x.id==editingId)?.notes||'').match(МЕТКА_ИСТОЧНИКА)?.[0]||''):'';const _rc=(()=>{const n=parseInt(document.getElementById(p+'OwnN')?.value)||0,pr=parseFloat(document.getElementById(p+'OwnP')?.value)||0;const ex=p==='f'?fExtraAdults:pfExtraAdults;const ne=(parseInt(document.getElementById(p+'Adults')?.value)||0)+(parseInt(document.getElementById(p+'Children')?.value)||0);const dflt=Math.max(0,ne-4);const keys=Object.keys(ex).filter(k=>(ex[k]||0)!==dflt&&(ex[k]||0)>=0&&document.getElementById(p+'ExtraRow'+k));if(!(n>0&&pr>0)&&!keys.length) return '';const o={};if(n>0&&pr>0)o.o=[n,pr];if(keys.length){o.e={};keys.forEach(k=>o.e[k]=ex[k]||0);}return расчётВЗнаки(o);})();let _gm=editingId?((allBookings.find(x=>x.id==editingId)?.notes||'').match(ЗАМЕТКА_ГИДУ)?.[0]||''):'';{const _gf=document.getElementById(p+'GuideNote');if(_gf&&(p==='f'||_gf.value.trim())){const _gv=_gf.value.replace(/\u2063/g,'').trim();_gm=_gv?'\u2063'+_gv+'\u2063':'';}}return(document.getElementById(p+'Notes').value||'').replace(/​/g,'').replace(/‌[TSB]/g,'').replace(МЕТКА_ИСТОЧНИКА,'').replace(ЗАМЕТКА_ГИДУ,'').replace(РАСЧЁТ_РЕ,'')+_pm+_sm+_gm+_rc+(isIndividual?'​':'');})()
   };
 }
 function bRepeat(id){
