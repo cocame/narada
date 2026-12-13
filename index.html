@@ -2740,7 +2740,7 @@ function bCopyCard(id){
       цена>0?'Комиссия 10%: '+Math.round(цена*10)/100+' $':'',
       'К оплате на месте: '+(parseFloat(b.onsite)>0?b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'0')
     ]:[
-      parseFloat(b.onsite)>0?'Взять на месте: '+b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'',
+      parseFloat(b.onsite)>0?'Оплата на месте: '+b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'',
       (()=>{const c=сдачаПоБрони(b);
         return c&&c.сдача>0?'Сдача с '+c.дают+' $: '+c.сдача+' $ = '+c.донги.toLocaleString('ru-RU')+' ₫':'';})()
     ]),
