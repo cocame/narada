@@ -2848,7 +2848,7 @@ function bEdit(id){
   editingId=id; условияБрони=null; formTouched=false;
   // сбросить счётчики билетов, доп. взрослых и кэш маршрута
   Object.keys(fTickCounts).forEach(k=>delete fTickCounts[k]);
-  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]);
+  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false;
   fCalcRoute=''; pfCalcRoute=''; fDrawnRoute='';
   const _ep=bDetectPlatform(b);
   // пустая площадка бывает двух видов: «выбрали Базу» и «не указывали».
@@ -2935,7 +2935,7 @@ function bEdit(id){
   // Вернуть «Своя цена» и число доп. взрослых, как были при сохранении
   { const _rc=расчётИзЗнаков(b.notes);
     if(_rc){
-      if(_rc.e) Object.keys(_rc.e).forEach(k=>{ fExtraAdults[k]=_rc.e[k]; const ec=document.getElementById('fExtraCount'+k); if(ec) ec.textContent=_rc.e[k]; });
+      if(_rc.e) _extraManual.f=true; if(_rc.e) Object.keys(_rc.e).forEach(k=>{ fExtraAdults[k]=_rc.e[k]; const ec=document.getElementById('fExtraCount'+k); if(ec) ec.textContent=_rc.e[k]; });
       if(_rc.o){ const n=document.getElementById('fOwnN'),pr=document.getElementById('fOwnP'); if(n&&pr){ n.value=_rc.o[0]; n.dataset.prev=_rc.o[0]; pr.value=_rc.o[1]; } }
       fRecalc();
     } }
@@ -3257,8 +3257,8 @@ function bClearForm(){
   // сбросить счётчики билетов и доп. взрослых
   Object.keys(fTickCounts).forEach(k=>delete fTickCounts[k]);
   Object.keys(pfTickCounts).forEach(k=>delete pfTickCounts[k]);
-  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]);
-  Object.keys(pfExtraAdults).forEach(k=>delete pfExtraAdults[k]);
+  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false;
+  Object.keys(pfExtraAdults).forEach(k=>delete pfExtraAdults[k]); _extraManual.pf=false;
   fCalcRoute=''; pfCalcRoute=''; fDrawnRoute=''; fCurrentPlatRate=0; pfCurrentPlatRate=0; fPlatformName=''; pfPlatformName='';
   ['fOtherName','pfOtherName','fOtherPriceInput','pfOtherPriceInput','fTrRoute','pfTrRoute','fTrPrice','pfTrPrice','fTrComm','pfTrComm','fTransfer','pfTransfer'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // Итог прошлой брони жил в dataset и подставлялся в новую пустую карточку:
@@ -3498,7 +3498,9 @@ function fFlatToggle(i){
   }
   fRecalc();
 }
+const _extraManual={f:false,pf:false};
 function fExtraChange(i,d){
+  _extraManual.f=true;
   fExtraAdults[i]=Math.max(0,(fExtraAdults[i]||0)+d);
   const el=document.getElementById('fExtraCount'+i);if(el)el.textContent=fExtraAdults[i];
   fRecalc();
@@ -3585,7 +3587,7 @@ function fUpdateCalc(){
   // перерисовываем поля только если изменился маршрут
   const fCacheKey=route+adults+","+children; if(fCalcRoute!==fCacheKey){
     fCalcRoute=fCacheKey;
-    Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]);
+    Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false;
     fDrawCalcRows(tour,adults,children);
     // билеты
     const tickSec=document.getElementById('fTicketSection');
@@ -3644,6 +3646,7 @@ function fRecalc(){
     if(isActive){
       const priceEl=document.getElementById(`fExtraPrice${i}`);
       const extraPrice=priceEl&&priceEl.value!==''?(parseFloat(priceEl.value)||0):(tour.rows.find(r=>!r.flat)?.usd||tour.extraPerPerson||0);
+      if(!_extraManual.f&&i in fExtraAdults||(!_extraManual.f&&document.getElementById('fExtraRow'+i))){ fExtraAdults[i]=Math.max(0,adults+children-4-(parseInt(document.getElementById('fOwnN')?.value)||0)); const _c=document.getElementById('fExtraCount'+i); if(_c) _c.textContent=fExtraAdults[i]; }
       const extraN=fExtraAdults[i]||0;
       // комиссия — от нашей цены доп. человека, без наценки площадки
       fExtraUSDБаза+=(tour.rows.find(r=>!r.flat)?.usd||tour.extraPerPerson||0)*extraN;
@@ -3706,8 +3709,6 @@ function своеЧел(p,d){
   // как при ручной смене числа взрослых: расчёт перерисовывается, своя цена остаётся
   if(p==='f'){ fCalcRoute=''; } else { pfCalcRoute=''; }
   bUpdatePreview();
-  const ex=p==='f'?fExtraAdults:pfExtraAdults, n=(parseInt(ad.value)||0)+(parseInt(document.getElementById(p+'Children')?.value)||0);
-  Object.keys(ex).forEach(k=>{ ex[k]=Math.max(0,n-4-now); const c=document.getElementById(p+'ExtraCount'+k); if(c) c.textContent=ex[k]; });
   (p==='f'?fRecalc:pfRecalc)();
 }
 function своеСумма(p){
@@ -3799,7 +3800,7 @@ function pfUpdateCalc(){
   block.style.display='block';
   const pfCK=route+"|"+adults+","+children; if(pfCalcRoute!==pfCK){
     pfCalcRoute=pfCK;
-    Object.keys(pfExtraAdults).forEach(k=>delete pfExtraAdults[k]);
+    Object.keys(pfExtraAdults).forEach(k=>delete pfExtraAdults[k]); _extraManual.pf=false;
     // Партнёрских туров нет на площадках — переключатель (у noSp8 только Трипстер)
     // там только сбивал бы с толку и подставлял цены площадок в чужой тур.
     let rowsHTML=tour.noPlat?'':tour.noSp8?PF_PLAT_BTNS.replace(/<button onclick="pfSetPlatformPrices\(0\.24\)".*?<\/button>/,''):PF_PLAT_BTNS;
@@ -3926,6 +3927,7 @@ function pfFlatToggle(i){
   pfRecalc();
 }
 function pfExtraChange(i,d){
+  _extraManual.pf=true;
   pfExtraAdults[i]=Math.max(0,(pfExtraAdults[i]||0)+d);
   const el=document.getElementById('pfExtraCount'+i);if(el)el.textContent=pfExtraAdults[i];
   pfRecalc();
@@ -3963,6 +3965,7 @@ function pfRecalc(){
     if(isActive){
       const priceEl=document.getElementById(`pfExtraPrice${i}`);
       const extraPrice=priceEl&&priceEl.value!==''?(parseFloat(priceEl.value)||0):(tour.rows.find(r=>!r.flat)?.usd||tour.extraPerPerson||0);
+      if(!_extraManual.pf&&(i in pfExtraAdults||document.getElementById('pfExtraRow'+i))){ pfExtraAdults[i]=Math.max(0,adults+children-4-(parseInt(document.getElementById('pfOwnN')?.value)||0)); const _c=document.getElementById('pfExtraCount'+i); if(_c) _c.textContent=pfExtraAdults[i]; }
       const extraN=pfExtraAdults[i]||0;
       // комиссия — от нашей цены доп. человека, без наценки площадки
       pfExtraUSDTotalБаза+=(tour.rows.find(r=>!r.flat)?.usd||tour.extraPerPerson||0)*extraN;
