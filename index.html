@@ -3666,15 +3666,18 @@ function fRecalc(){
 // «Своя цена»: любое число людей по своей цене за человека, к любому туру (13.12).
 // Сумма добавляется к цене тура; комиссия считается от нашей цены, как раньше.
 function своеСтрока(p){
-  const st="width:56px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-family:'DM Mono',monospace;font-size:12px;text-align:center";
+  // тот же вид, что у строки «Доп. взр.»: − число + цена $= сумма
+  const btn='width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--surface);font-size:16px;cursor:pointer';
+  const cnt="font-family:'DM Mono',monospace;font-size:13px;min-width:20px;width:20px;text-align:center;border:0;background:transparent;padding:0;color:inherit";
+  const pr="width:50px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-family:'DM Mono',monospace;font-size:12px;text-align:center";
   const r=p==='f'?'fRecalc':'pfRecalc';
   return `<div id="${p}OwnRow" style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2);gap:8px">
         <div style="font-size:12px;color:var(--accent);flex-shrink:0">Своя цена</div>
         <div style="display:flex;align-items:center;gap:6px">
-          <button type="button" onclick="своеЧел('${p}',-1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer">−</button>
-          <input type="number" min="0" id="${p}OwnN" value="0" oninput="своеДоп('${p}');${r}()" style="${st}">
-          <button type="button" onclick="своеЧел('${p}',1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer">+</button>
-          <input type="number" min="0" id="${p}OwnP" placeholder="цена" oninput="${r}()" style="${st}"><span style="font-size:10px;color:var(--muted)">$=</span>
+          <button type="button" onclick="своеЧел('${p}',-1)" style="${btn}">−</button>
+          <input type="text" readonly tabindex="-1" id="${p}OwnN" value="0" style="${cnt}">
+          <button type="button" onclick="своеЧел('${p}',1)" style="${btn}">+</button>
+          <input type="number" min="0" id="${p}OwnP" placeholder="цена" oninput="${r}()" style="${pr}"><span style="font-size:10px;color:var(--muted)">$=</span>
           <span id="${p}OwnTot" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)"></span>
         </div>
       </div>`;
