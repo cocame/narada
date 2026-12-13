@@ -2848,7 +2848,7 @@ function bEdit(id){
   editingId=id; условияБрони=null; formTouched=false;
   // сбросить счётчики билетов, доп. взрослых и кэш маршрута
   Object.keys(fTickCounts).forEach(k=>delete fTickCounts[k]);
-  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false;
+  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false; _посл.f='';_посл.pf='';
   fCalcRoute=''; pfCalcRoute=''; fDrawnRoute='';
   const _ep=bDetectPlatform(b);
   // пустая площадка бывает двух видов: «выбрали Базу» и «не указывали».
@@ -3257,7 +3257,7 @@ function bClearForm(){
   // сбросить счётчики билетов и доп. взрослых
   Object.keys(fTickCounts).forEach(k=>delete fTickCounts[k]);
   Object.keys(pfTickCounts).forEach(k=>delete pfTickCounts[k]);
-  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false;
+  Object.keys(fExtraAdults).forEach(k=>delete fExtraAdults[k]); _extraManual.f=false; _посл.f='';_посл.pf='';
   Object.keys(pfExtraAdults).forEach(k=>delete pfExtraAdults[k]); _extraManual.pf=false;
   fCalcRoute=''; pfCalcRoute=''; fDrawnRoute=''; fCurrentPlatRate=0; pfCurrentPlatRate=0; fPlatformName=''; pfPlatformName='';
   ['fOtherName','pfOtherName','fOtherPriceInput','pfOtherPriceInput','fTrRoute','pfTrRoute','fTrPrice','pfTrPrice','fTrComm','pfTrComm','fTransfer','pfTransfer'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
