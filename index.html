@@ -4118,7 +4118,7 @@ function bRepeat(id){
   document.getElementById('fInfants').value=b.infants||0;
   document.getElementById('fContact').value=b.contact||'';
   document.getElementById('fHotel').value=b.hotel||''; картаВФорме('f');
-  document.getElementById('fCurrency').value=b.currency||'VND';
+  document.getElementById('fCurrency').value='USD';   // новая бронь всегда в долларах, а не в валюте старой
   document.getElementById('fPayMethod').value=b.payMethod||'Наличные';
   document.getElementById('fAmount').value='';
   document.getElementById('fNotes').value='';{const _g=document.getElementById('fGuideNote'); if(_g) _g.value='';}
