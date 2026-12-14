@@ -2735,10 +2735,8 @@ function bCopyCard(id){
     b.contact,
     b.hotel,
     ...(партнёр?[
-      цена>0?'Стоимость: '+расчётСтоимости(b,тур,цена):'',
-      // партнёру — общая комиссия 10 % от стоимости тура, моя доля в карточку не идёт
-      цена>0?'Комиссия 10%: '+Math.round(цена*10)/100+' $':'',
-      'К оплате на месте: '+(parseFloat(b.onsite)>0?b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'0')
+      // гиду и партнёру — только оплата на месте (13.12–14.12: стоимость и комиссию не показываем)
+      'Оплата на месте: '+(parseFloat(b.onsite)>0?b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'0')
     ]:[
       parseFloat(b.onsite)>0?'Оплата на месте: '+b.onsite+' '+(b.onsiteCur||'')+вДолларах(b.onsite,b.onsiteCur):'',
       (()=>{const c=сдачаПоБрони(b);
@@ -2798,7 +2796,8 @@ async function bCyclePay(id){
 }
 async function bSetTrip(id,status){
   const b=allBookings.find(x=>x.id==id); if(!b) return;
-  b.tripStatus=status;
+  // повторное нажатие на уже включённый статус («Ездил», «Отмена») снимает его — бронь снова «ждёт»
+  b.tripStatus=(b.tripStatus===status)?'waiting':status;
   const r=await gasSave('updateBooking',b); bWarnBackup(r); bLoad();
 }
 // Корзина живёт 7 дней — показываем, когда удалили и сколько осталось.
