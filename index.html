@@ -481,7 +481,7 @@ body.ro .ro-badge{display:inline-block}
           <div class="form-group full"><label>Контакт</label><input type="text" id="fContact" placeholder="Иван, +79001234567"></div>
           <div class="form-group full"><label>Отель</label><input type="text" id="fHotel" placeholder="Tourane Hotel, к. 204" oninput="картаВФорме('f')"><span id="fHotelMapRow" class="hotel-map-row" hidden><a id="fHotelMap" class="hotel-map" target="_blank" rel="noopener">📍 Открыть на карте</a><button type="button" class="hotel-copy" onclick="копироватьОтель(document.getElementById('fHotel').value,(document.getElementById('fRoute')||{}).value)">Копировать ссылку</button></span><div class="hotel-hint">Если отелей с таким названием несколько — найди нужный на карте, «Поделиться» → скопируй ссылку и вставь сюда после названия.</div></div>
           <div class="form-group"><label>Валюта</label>
-            <select id="fCurrency" onchange="fCurrencyChanged('f')"><option>USD</option><option>VND</option><option>RUB</option><option>USDT</option></select>
+            <select id="fCurrency" autocomplete="off" onchange="fCurrencyChanged('f')"><option>USD</option><option>VND</option><option>RUB</option><option>USDT</option></select>
           </div>
           <div class="form-group"><label>Оплата</label>
             <select id="fPayMethod" onchange="payHints('f')"><option>Наличные</option><option>Перевод</option><option>USDT</option></select>
@@ -585,7 +585,7 @@ body.ro .ro-badge{display:inline-block}
             <div class="form-group full"><label>Контакт</label><input type="text" id="pfContact"></div>
             <div class="form-group full"><label>Отель</label><input type="text" id="pfHotel" oninput="картаВФорме('pf')"><span id="pfHotelMapRow" class="hotel-map-row" hidden><a id="pfHotelMap" class="hotel-map" target="_blank" rel="noopener">📍 Открыть на карте</a><button type="button" class="hotel-copy" onclick="копироватьОтель(document.getElementById('pfHotel').value,(document.getElementById('pfRoute')||{}).value)">Копировать ссылку</button></span><div class="hotel-hint">Если отелей с таким названием несколько — найди нужный на карте, «Поделиться» → скопируй ссылку и вставь сюда после названия.</div></div>
             <div class="form-group"><label>Валюта</label>
-              <select id="pfCurrency" onchange="fCurrencyChanged('pf')"><option>USD</option><option>VND</option><option>RUB</option><option>USDT</option></select>
+              <select id="pfCurrency" autocomplete="off" onchange="fCurrencyChanged('pf')"><option>USD</option><option>VND</option><option>RUB</option><option>USDT</option></select>
             </div>
             <div class="form-group"><label>Оплата</label>
               <select id="pfPayMethod" onchange="payHints('pf')"><option>Наличные</option><option>Перевод</option><option>USDT</option></select>
@@ -3250,6 +3250,7 @@ function bClearForm(){
   const pa=document.getElementById('pfAdults');
   if(pa){pa.value=1;document.getElementById('pfChildren').value=0;document.getElementById('pfInfants').value=0;}
   document.getElementById('fCurrency').value='USD'; document.getElementById('fPayMethod').value='Наличные';
+  { const _pc=document.getElementById('pfCurrency'); if(_pc) _pc.value='USD'; const _pm=document.getElementById('pfPayMethod'); if(_pm) _pm.value='Наличные'; }
   document.getElementById('pasteText').value='';
   document.getElementById('parseResult').classList.remove('show');
   document.getElementById('parsedForm').style.display='none';
