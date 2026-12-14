@@ -2841,6 +2841,7 @@ function bOpenModal(){
   bToggleInsertBtn();
   formTouched=false;
   document.getElementById('modalOverlay').classList.add('open');
+  валютаПоУмолчанию(); setTimeout(валютаПоУмолчанию,0); setTimeout(валютаПоУмолчанию,400);
 }
 function bEdit(id){
   const b=allBookings.find(x=>x.id==id); if(!b) return;
@@ -3279,8 +3280,14 @@ function bClearForm(){
   const pb=document.getElementById('pfCalcBlock'); if(pb) pb.style.display='none';
   bUpdatePreview();
 }
+// Новая бронь всегда начинается с долларов — что бы ни стояло в списке до этого.
+function валютаПоУмолчанию(){
+  if(editingId||formTouched) return;
+  ['fCurrency','pfCurrency'].forEach(id=>{ const e=document.getElementById(id); if(e&&e.value!=='USD'){ e.value='USD'; fCurrencyChanged(id==='fCurrency'?'f':'pf'); } });
+}
 function mSwitchTab(tab){
   mTab=tab;
+  валютаПоУмолчанию();
   document.getElementById('mTabManual').classList.toggle('active',tab==='manual');
   document.getElementById('mTabPaste').classList.toggle('active',tab==='paste');
   document.getElementById('mPanelManual').style.display=tab==='manual'?'':'none';
