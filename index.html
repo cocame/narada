@@ -2842,12 +2842,15 @@ function bWarnBackup(r){
     Object.defineProperty(el,'value',{ get(){ return d.get.call(this); }, set(v){
       if(v!=='USD' && !editingId){ const st=(new Error().stack||'').split('\n').slice(2,5).map(x=>(x.trim().match(/at (\S+)/)||[])[1]).join('<'); window._curTrace=id+'='+v+' ← '+st; }
       d.set.call(this,v); }});
-    el.addEventListener('change',e=>{ if(!editingId&&el.value!=='USD') window._curTrace=id+' change trusted='+e.isTrusted+' ('+el.value+')'; });
+    el.addEventListener('change',e=>{ if(e.isTrusted) window._curByUser=true; if(!editingId&&el.value!=='USD') window._curTrace=id+' change trusted='+e.isTrusted+' ('+el.value+')'; });
   });
+  // Страховка: пока человек сам не выбрал валюту, в новой брони остаётся USD, кто бы её ни переставил.
+  setInterval(()=>{ const m=document.getElementById('modalOverlay'); if(!m||!m.classList.contains('open')||editingId||window._curByUser) return;
+    ['fCurrency','pfCurrency'].forEach(id=>{ const e=document.getElementById(id); if(e&&d.get.call(e)!=='USD'){ d.set.call(e,'USD'); fCurrencyChanged(id==='fCurrency'?'f':'pf'); } }); },150);
   setInterval(()=>{ const t=document.getElementById('modalTitle'); if(t&&window._curTrace&&/Новое бронирование/.test(t.textContent)&&!/⚠/.test(t.textContent)) t.textContent+=' ⚠ '+window._curTrace; },300);
 })();
 function bOpenModal(){
-  window._curTrace='';
+  window._curTrace=''; window._curByUser=false;
   editingId=null;
   document.getElementById('modalTitle').textContent='Новое бронирование · версия 14.12-в';
   bClearForm(); mSwitchTab('paste');
