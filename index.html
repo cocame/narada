@@ -2847,12 +2847,11 @@ function bWarnBackup(r){
   // Страховка: пока человек сам не выбрал валюту, в новой брони остаётся USD, кто бы её ни переставил.
   setInterval(()=>{ const m=document.getElementById('modalOverlay'); if(!m||!m.classList.contains('open')||editingId) return;
     ['fCurrency','pfCurrency'].forEach(id=>{ const e=document.getElementById(id); if(e&&d.get.call(e)!=='USD'){ d.set.call(e,'USD'); fCurrencyChanged(id==='fCurrency'?'f':'pf'); } }); },150);
-  setInterval(()=>{ const t=document.getElementById('modalTitle'); if(t&&window._curTrace&&/Новое бронирование/.test(t.textContent)&&!/⚠/.test(t.textContent)) t.textContent+=' ⚠ '+window._curTrace; },300);
 })();
 function bOpenModal(){
   window._curTrace=''; window._curByUser=false;
   editingId=null;
-  document.getElementById('modalTitle').textContent='Новое бронирование · версия 14.12-в';
+  document.getElementById('modalTitle').textContent='Новое бронирование';
   bClearForm(); mSwitchTab('paste');
   bToggleInsertBtn();
   formTouched=false;
