@@ -480,7 +480,7 @@ body.ro .ro-badge{display:inline-block}
           </div>
           <div class="form-group full"><label>Контакт</label><input type="text" id="fContact" placeholder="Иван, +79001234567"></div>
           <div class="form-group full"><label>Отель</label><input type="text" id="fHotel" placeholder="Tourane Hotel, к. 204" oninput="картаВФорме('f')"><span id="fHotelMapRow" class="hotel-map-row" hidden><a id="fHotelMap" class="hotel-map" target="_blank" rel="noopener">📍 Открыть на карте</a><button type="button" class="hotel-copy" onclick="копироватьОтель(document.getElementById('fHotel').value,(document.getElementById('fRoute')||{}).value)">Копировать ссылку</button></span><div class="hotel-hint">Если отелей с таким названием несколько — найди нужный на карте, «Поделиться» → скопируй ссылку и вставь сюда после названия.</div></div>
-          <div class="form-group"><label>Валюта</label>
+          <div class="form-group" hidden><label>Валюта</label>
             <select id="fCurrency" autocomplete="off" onchange="fCurrencyChanged('f')"><option>USD</option><option>VND</option><option>RUB</option><option>USDT</option></select>
           </div>
           <div class="form-group"><label>Оплата</label>
@@ -584,7 +584,7 @@ body.ro .ro-badge{display:inline-block}
             </div>
             <div class="form-group full"><label>Контакт</label><input type="text" id="pfContact"></div>
             <div class="form-group full"><label>Отель</label><input type="text" id="pfHotel" oninput="картаВФорме('pf')"><span id="pfHotelMapRow" class="hotel-map-row" hidden><a id="pfHotelMap" class="hotel-map" target="_blank" rel="noopener">📍 Открыть на карте</a><button type="button" class="hotel-copy" onclick="копироватьОтель(document.getElementById('pfHotel').value,(document.getElementById('pfRoute')||{}).value)">Копировать ссылку</button></span><div class="hotel-hint">Если отелей с таким названием несколько — найди нужный на карте, «Поделиться» → скопируй ссылку и вставь сюда после названия.</div></div>
-            <div class="form-group"><label>Валюта</label>
+            <div class="form-group" hidden><label>Валюта</label>
               <select id="pfCurrency" autocomplete="off" onchange="fCurrencyChanged('pf')"><option>USD</option><option>VND</option><option>RUB</option><option>USDT</option></select>
             </div>
             <div class="form-group"><label>Оплата</label>
@@ -2845,7 +2845,7 @@ function bWarnBackup(r){
     el.addEventListener('change',e=>{ if(e.isTrusted) window._curByUser=true; if(!editingId&&el.value!=='USD') window._curTrace=id+' change trusted='+e.isTrusted+' ('+el.value+')'; });
   });
   // Страховка: пока человек сам не выбрал валюту, в новой брони остаётся USD, кто бы её ни переставил.
-  setInterval(()=>{ const m=document.getElementById('modalOverlay'); if(!m||!m.classList.contains('open')||editingId||window._curByUser) return;
+  setInterval(()=>{ const m=document.getElementById('modalOverlay'); if(!m||!m.classList.contains('open')||editingId) return;
     ['fCurrency','pfCurrency'].forEach(id=>{ const e=document.getElementById(id); if(e&&d.get.call(e)!=='USD'){ d.set.call(e,'USD'); fCurrencyChanged(id==='fCurrency'?'f':'pf'); } }); },150);
   setInterval(()=>{ const t=document.getElementById('modalTitle'); if(t&&window._curTrace&&/Новое бронирование/.test(t.textContent)&&!/⚠/.test(t.textContent)) t.textContent+=' ⚠ '+window._curTrace; },300);
 })();
