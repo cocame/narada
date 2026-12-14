@@ -2834,7 +2834,20 @@ function bWarnBackup(r){
 // ══════════════════════════════════════
 // MODAL
 // ══════════════════════════════════════
+// Временная диагностика (14.12): кто ставит не-USD в валюту новой карточки — показываем в заголовке.
+(function(){
+  const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  ['fCurrency','pfCurrency'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    Object.defineProperty(el,'value',{ get(){ return d.get.call(this); }, set(v){
+      if(v!=='USD' && !editingId){ const st=(new Error().stack||'').split('\n').slice(2,5).map(x=>(x.trim().match(/at (\S+)/)||[])[1]).join('<'); window._curTrace=id+'='+v+' ← '+st; }
+      d.set.call(this,v); }});
+    el.addEventListener('change',e=>{ if(!editingId&&el.value!=='USD') window._curTrace=id+' change trusted='+e.isTrusted+' ('+el.value+')'; });
+  });
+  setInterval(()=>{ const t=document.getElementById('modalTitle'); if(t&&window._curTrace&&/Новое бронирование/.test(t.textContent)&&!/⚠/.test(t.textContent)) t.textContent+=' ⚠ '+window._curTrace; },300);
+})();
 function bOpenModal(){
+  window._curTrace='';
   editingId=null;
   document.getElementById('modalTitle').textContent='Новое бронирование · версия 14.12-в';
   bClearForm(); mSwitchTab('paste');
