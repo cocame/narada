@@ -440,7 +440,7 @@ body.ro .ro-badge{display:inline-block}
         <option value="">Маршрут</option>
       </select>
       <input type="date" class="b-filter-select" id="bFilterDate" onchange="bRender()">
-      <input type="search" class="b-filter-select" id="bSearch" placeholder="Поиск: телефон, имя" oninput="bRender()" style="min-width:140px">
+      <input type="search" class="b-filter-select" id="bSearch" placeholder="Поиск: телефон, имя, пакет" oninput="bRender()" style="min-width:140px">
       <span class="ro-badge">только просмотр</span>
     </div>
     <div class="b-list" id="bList"><div class="b-loading">Загрузка…</div></div>
@@ -2021,7 +2021,7 @@ function bRender(){
     // Поиск идёт по всем броням, в каком бы статусе они ни были: номер телефона — по цифрам, остальное — по тексту контакта, отеля и маршрута.
     if(поиск){
       const цифры=поиск.replace(/\D/g,'');
-      const текст=((b.contact||'')+' '+(b.hotel||'')+' '+(b.route||'')+' '+чистоеПримечание(b)).toLowerCase();
+      const текст=((b.contact||'')+' '+(b.hotel||'')+' '+(b.route||'')+' '+чистоеПримечание(b)+' '+(b.pack&&!/^\d+$/.test(String(b.pack))?b.pack:'')).toLowerCase();
       if(цифры.length>=3 && (b.contact||'').replace(/\D/g,'').includes(цифры)) return true;
       return текст.includes(поиск.toLowerCase());
     }
