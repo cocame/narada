@@ -2819,6 +2819,7 @@ async function bSetTrip(id,status){
   const b=allBookings.find(x=>x.id==id); if(!b) return;
   // повторное нажатие на уже включённый статус («Ездил», «Отмена») снимает его — бронь снова «ждёт»
   b.tripStatus=(b.tripStatus===status)?'waiting':status;
+  // Пакет — только для расчёта денег: статус поездки строго у этой брони, соседей по пакету не трогаем
   const r=await gasSave('updateBooking',b); bWarnBackup(r); bLoad();
 }
 // Корзина живёт 7 дней — показываем, когда удалили и сколько осталось.
