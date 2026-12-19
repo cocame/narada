@@ -2258,7 +2258,9 @@ function bCardHTML(b){
   const _bTourInd=TOURS.find(t=>t.key===b.route);const _flatOnly=_bTourInd&&_bTourInd.rows[0]&&_bTourInd.rows[0].flat;
   const scInd=((b.isIndividual||(b.notes||'').endsWith('​')||_flatOnly)?' s-individual':'')+(b.pack?' s-pack':'');
   const _packStyle=b.pack?` style="border-left-color:${цветПакета(b.pack)}"`:'';
-  const payIcon=b.payStatus==='refund'?'🤑':(b.payStatus==='paid'||b.prepay||b.plat)?'💲':'💳';
+  // Пакет: доллар, если у этой брони есть своя доля общей предоплаты (предоплата вписана в одной брони, платит клиент за все)
+  const _долеваяОплата=(()=>{ if(!b.pack) return false; const r=пакетБрони(b); const m=r&&r.rows.find(x=>x.b.id==b.id); return !!(m&&(m.pp>0||(r.pp>0&&r.остаток<=0))); })();
+  const payIcon=b.payStatus==='refund'?'🤑':(b.payStatus==='paid'||b.prepay||b.plat||_долеваяОплата)?'💲':'💳';
   const comm=b.tripStatus==='done'?'$'+(parseFloat(b.commission)||0):'';
   const starCol=b.inBase?'#7c5cbf':'#ccc';
 
